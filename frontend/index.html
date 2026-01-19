@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TireFlow | Tire Unload Tracking</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="page-header">
+    <div class="brand">TireFlow</div>
+    <div class="header-right">
+      <div class="status" id="connectionStatus">Checking backend...</div>
+      <div class="auth" id="authArea">
+        <button id="loginBtn" class="ghost">Log in</button>
+        <button id="registerBtn" class="ghost">Sign up</button>
+        <button id="logoutBtn" class="ghost" style="display:none">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card intro">
+      <div>
+        <p class="eyebrow">Unload tracker</p>
+        <h1>Paste tire orders, track unloads fast.</h1>
+        <p class="lede">Drop raw supplier text, convert to a structured table, and adjust quantities quickly. Supports warehouses, autocorrect, and Excel export.</p>
+        <p class="hint" id="userHint">Not signed in.</p>
+      </div>
+      <div class="quick-stats" id="quickStats">
+        <div>
+          <p class="label">Total lines</p>
+          <p class="value" id="statLines">0</p>
+        </div>
+        <div>
+          <p class="label">Total quantity</p>
+          <p class="value" id="statQuantity">0</p>
+        </div>
+        <div>
+          <p class="label">Adjusted</p>
+          <p class="value" id="statAdjusted">0</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card input-card">
+      <div class="card-header">
+        <div>
+          <p class="eyebrow">Paste order text</p>
+          <h2>Generate the unload table</h2>
+        </div>
+        <div class="session-field">
+          <label for="warehouseSelect">Warehouse</label>
+          <div class="warehouse-row">
+            <select id="warehouseSelect"></select>
+            <button type="button" id="newWarehouse" class="ghost small" title="Create warehouse">+ New</button>
+          </div>
+        </div>
+        <div class="session-field">
+          <label for="sessionName">Session name</label>
+          <input id="sessionName" type="text" placeholder="e.g. 11/17 AM Dock 2" value="" />
+        </div>
+      </div>
+      <form id="pasteForm" class="form" autocomplete="off">
+        <textarea id="rawInput" rows="6" placeholder="Brand Size Qty\nMichelin 225/45R17 32\nGoodyear 215/60R16 24\n..." required></textarea>
+        <div class="form-actions">
+          <button type="submit" class="primary">Parse & Build Table</button>
+          <button type="button" id="loadSample" class="ghost">Load sample data</button>
+        </div>
+        <p class="hint">Tip: You can paste headings like <b>Warehouse 1</b> then tire lines. The parser autocorrects sizes and can suggest brand fixes.</p>
+      </form>
+      <div id="parseNotes" class="notes" style="display:none"></div>
+    </section>
+
+    <section class="card table-card">
+      <div class="card-header">
+        <div>
+          <p class="eyebrow">Unload table</p>
+          <h2>Compare truck vs warehouse quantities</h2>
+        </div>
+        <div class="actions">
+          <button type="button" id="exportExcel" class="ghost">Export Excel</button>
+          <button type="button" id="saveChanges" class="ghost">Save session</button>
+          <button type="button" id="resetTable" class="ghost">Clear</button>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Brand</th>
+              <th>Size</th>
+              <th>Extra</th>
+              <th>Truck qty</th>
+              <th>Warehouse qty</th>
+              <th>Adjust</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr class="empty">
+              <td colspan="6">No data yet. Paste supplier text to build the table.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal" id="authModal" style="display:none">
+    <div class="modal-card">
+      <h3 id="authTitle">Log in</h3>
+      <p class="hint">Create an account to save sessions across devices.</p>
+      <form id="authForm">
+        <label>Email</label>
+        <input id="authEmail" type="email" required />
+        <label>Password</label>
+        <input id="authPassword" type="password" required />
+        <div class="form-actions">
+          <button type="submit" class="primary" id="authSubmit">Continue</button>
+          <button type="button" class="ghost" id="authCancel">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
